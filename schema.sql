@@ -1,0 +1,63 @@
+-- Rode no MySQL Workbench / terminal: mysql -u root -p -P 3307 < schema.sql
+CREATE DATABASE IF NOT EXISTS lojageek CHARACTER SET utf8mb4;
+USE lojageek;
+
+-- Estrutura usada pela loja atual
+CREATE TABLE IF NOT EXISTS products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  descricao TEXT,
+  price DECIMAL(10,2) NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  category VARCHAR(100) NOT NULL,
+  imagem VARCHAR(500),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS usuarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  senha_hash VARCHAR(100) NOT NULL,
+  role ENUM('cliente','admin') NOT NULL DEFAULT 'cliente',
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS enderecos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NULL,
+  nome VARCHAR(120) NOT NULL,
+  cep VARCHAR(20) NOT NULL,
+  logradouro VARCHAR(200) NOT NULL,
+  numero VARCHAR(30) NOT NULL,
+  complemento VARCHAR(100),
+  bairro VARCHAR(100),
+  cidade VARCHAR(100) NOT NULL,
+  estado VARCHAR(2) NOT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS pedidos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NULL,
+  status VARCHAR(50) NOT NULL,
+  subtotal DECIMAL(10,2) NOT NULL,
+  frete DECIMAL(10,2) NOT NULL,
+  total DECIMAL(10,2) NOT NULL,
+  endereco JSON NOT NULL,
+  pagamento JSON NOT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS pedido_itens (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  pedido_id INT NOT NULL,
+  produto_id INT NULL,
+  nome VARCHAR(255) NOT NULL,
+  preco DECIMAL(10,2) NOT NULL,
+  quantidade INT NOT NULL,
+  FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE,
+  FOREIGN KEY (produto_id) REFERENCES products(id) ON DELETE SET NULL
+);

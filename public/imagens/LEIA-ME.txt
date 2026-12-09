@@ -1,0 +1,8 @@
+Coloque suas imagens aqui:
+
+  logos/       -> logo da loja, logos de marcas
+  banners/     -> banners da home
+  produtos/    -> fotos dos produtos (no banco, grave a coluna "imagem" como /imagens/produtos/nome.jpg)
+  categorias/  -> imagens de categorias
+
+Depois registre os caminhos em /config/imagens.js
